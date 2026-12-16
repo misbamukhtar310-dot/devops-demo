@@ -28,9 +28,17 @@ pipeline {
         stage('Deploy Artifact to Nexus') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'nexus-credentials', usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
-                    sh 'printf "<settings><servers><server><id>nexus-releases</id><username>%s</username><password>%s</password></server><server><id>nexus-snapshots</id><username>%s</username><password>%s</password></server></servers></settings>" "$NEXUS_USER" "$NEXUS_PASS" "$NEXUS_USER" "$NEXUS_PASS" > settings.xml && mvn deploy -DskipTests -s settings.xml && rm -f settings.xml'
+                    sh '''
+                        printf '<settings><servers><server><id>nexus-releases</id><username>%s</username><password>%s</password></server><server><id>nexus-snapshots</id><username>%s</username><password>%s</password></server></servers></settings>' "$NEXUS_USER" "$NEXUS_PASS" "$NEXUS_USER" "$NEXUS_PASS" > settings.xml
+                        mvn deploy -DskipTests -s settings.xml
+                    '''
                 }
             }
+        }
+    }
+    post {
+        always {
+            sh 'rm -f settings.xml'
         }
     }
 }
